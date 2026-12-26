@@ -1,16 +1,8 @@
-import { createStaticNavigation } from '@react-navigation/native';
+import { createStaticNavigation, type StaticParamList } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './src/app/home_screen';
 import ProfileScreen from './src/app/profile_screen';
 import UsersScreen from './src/app/home_screen/see_all';
-
-type RootStackParamList = {
-  Home: undefined;
-  Users: undefined;
-  Profile: {
-    name: string;
-  };
-};
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: "Home",
@@ -27,6 +19,16 @@ const RootStack = createNativeStackNavigator({
     },
   },
 });
+
+// Derived from the navigator, so adding a screen above updates the types.
+type RootStackParamList = StaticParamList<typeof RootStack>;
+
+// Makes useNavigation() type-safe in every component.
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}
 
 const Navigation = createStaticNavigation(RootStack);
 

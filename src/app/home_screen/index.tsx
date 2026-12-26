@@ -1,4 +1,4 @@
-import { StyleSheet, Button, Text, View, ScrollView, StatusBar, Image, ImageSourcePropType, Pressable } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, StatusBar, Image, ImageSourcePropType, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
 
@@ -28,14 +28,14 @@ export default function HomeScreen() {
     };
 
     const userList: User[] = [
-        { id: 1, name: 'John Doe', image: require('./assets/users/user-1.jpg') },
-        { id: 2, name: 'Jane Smith', image: require('./assets/users/user-2.jpg') },
-        { id: 3, name: 'Alice Johnson', image: require('./assets/users/user-3.jpg') },
-        { id: 4, name: 'Bob Brown', image: require('./assets/users/user-2.jpg') },
-        { id: 5, name: 'Charlie Davis', image: require('./assets/users/user-3.jpg') },
-        { id: 6, name: 'David Wilson', image: require('./assets/users/user-1.jpg') },
-        { id: 7, name: 'Emma Thompson', image: require('./assets/users/user-2.jpg') },
-        { id: 8, name: 'Frank Wright', image: require('./assets/users/user-3.jpg') },
+        { id: 1, name: 'John Doe', image: require('../../../assets/users/user-1.jpg') },
+        { id: 2, name: 'Jane Smith', image: require('../../../assets/users/user-2.jpg') },
+        { id: 3, name: 'Alice Johnson', image: require('../../../assets/users/user-3.jpg') },
+        { id: 4, name: 'Bob Brown', image: require('../../../assets/users/user-2.jpg') },
+        { id: 5, name: 'Charlie Davis', image: require('../../../assets/users/user-3.jpg') },
+        { id: 6, name: 'David Wilson', image: require('../../../assets/users/user-1.jpg') },
+        { id: 7, name: 'Emma Thompson', image: require('../../../assets/users/user-2.jpg') },
+        { id: 8, name: 'Frank Wright', image: require('../../../assets/users/user-3.jpg') },
     ];
 
     return (
@@ -45,11 +45,10 @@ export default function HomeScreen() {
                 <Button title="Add one" onPress={() => incrementCount()} />
             </View> */}
 
-            <Image style={styles.heroImage} source={require('./assets/hero.jpg')} />
+            <Image style={styles.heroImage} source={require('../../../assets/hero.jpg')} />
 
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingHorizontal: 16, marginTop: 16 }}>
                 <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 16, }}>User List</Text>
-                <Button title='See All' onPress={() => console.log('See All Pressed')} />
                 <Pressable onPress={() => navigateToSeeAll()}>
                     <Text style={styles.buttonText}>See All</Text>
                 </Pressable>
@@ -57,10 +56,10 @@ export default function HomeScreen() {
 
             <ScrollView style={{ marginTop: 20, width: '100%', paddingHorizontal: 16 }}>
                 {userList.map(user => (
-                    <View key={user.id} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+                    <Pressable key={user.id} onPress={() => navigateToProfile(user)} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
                         <Image source={user.image} style={{ width: 50, height: 50, borderRadius: 25, marginRight: 12 }} />
                         <Text>{user.name}</Text>
-                    </View>
+                    </Pressable>
                 ))}
             </ScrollView>
         </View>
