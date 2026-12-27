@@ -1,12 +1,16 @@
 import { StyleSheet, Text, View, ScrollView, StatusBar, Image, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useState } from 'react';
-import { User } from '../../types';
+import { useEffect, useState } from 'react';
+import { Article, User } from '../../types';
+import { fetchNewsFeed } from './api';
 
 
 export default function HomeScreen() {
     const navigation = useNavigation();
     const [count, setCount] = useState<number>(0);
+    const [articles, setArticles] = useState<Article[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [error, setError] = useState<string | null>(null);
 
     const incrementCount = () => {
         setCount(count + 1);
@@ -22,6 +26,20 @@ export default function HomeScreen() {
         console.log('Navigating to see all users');
         navigation.navigate('Users', { userList: userList });
     };
+
+    useEffect(() => {
+        const loadNewsFeed = async () => {
+            try {
+                const result = await fetchNewsFeed('apple');
+
+                setArticles(result.articles);
+            } catch (error) {
+                console.error('Failed to fetch news:', error);
+            }
+        };
+
+        loadNewsFeed();
+    }, []);
 
     const userList: User[] = [
         { id: 1, name: 'John Doe', image: require('../../../assets/users/user-1.jpg') },

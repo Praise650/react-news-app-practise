@@ -21,6 +21,4 @@ const fetchNewsFeed = async (query: string): Promise<NewsApiResponse> => {
     return data;
 };
 
-
-
 export { fetchNewsFeed, getAppleNewsFeed, fetchTeslaNewsFeed };
