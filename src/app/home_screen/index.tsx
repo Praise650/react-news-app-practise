@@ -1,12 +1,8 @@
-import { StyleSheet, Text, View, ScrollView, StatusBar, Image, ImageSourcePropType, Pressable } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, StatusBar, Image, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
+import { User } from '../../types';
 
-interface User {
-    id: number;
-    name: string;
-    image?: ImageSourcePropType;
-}
 
 export default function HomeScreen() {
     const navigation = useNavigation();
@@ -24,7 +20,7 @@ export default function HomeScreen() {
 
     const navigateToSeeAll = () => {
         console.log('Navigating to see all users');
-        navigation.navigate('Users');
+        navigation.navigate('Users', { userList: userList });
     };
 
     const userList: User[] = [
