@@ -9,7 +9,7 @@ const RootStack = createNativeStackNavigator({
   screens: {
     Home: {
       screen: HomeScreen,
-      options: { title: 'Welcome' },
+      // options: { title: 'Welcome' },
     },
     Users: {
       screen: UsersScreen,
