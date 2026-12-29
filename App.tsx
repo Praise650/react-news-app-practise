@@ -1,8 +1,10 @@
 import { createStaticNavigation, type StaticParamList } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from './src/app/home_screen';
-import ProfileScreen from './src/app/profile_screen';
-import UsersScreen from './src/app/home_screen/see_all';
+import HomeScreen from './src/app/home';
+import ProfileScreen from './src/app/profile';
+import UsersScreen from './src/app/users/sample';
+import MoreArticlesScreen from './src/app/home/more_articles';
+import ArticleDetailsScreen from './src/app/article_details';
 
 const RootStack = createNativeStackNavigator({
   initialRouteName: "Home",
@@ -10,6 +12,12 @@ const RootStack = createNativeStackNavigator({
     Home: {
       screen: HomeScreen,
       // options: { title: 'Welcome' },
+    },
+    MoreArticles: {
+      screen: MoreArticlesScreen,
+    },
+    ArticleDetails: {
+      screen: ArticleDetailsScreen,
     },
     Users: {
       screen: UsersScreen,
