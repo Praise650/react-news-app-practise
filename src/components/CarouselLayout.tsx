@@ -1,8 +1,9 @@
-import { View, Image, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { View, FlatList, StyleSheet, useWindowDimensions } from 'react-native';
 
 interface CarouselLayoutProps<T> {
     data: T[];
-    renderItem?: (item: T, index: number) => React.ReactElement;
+    renderItem: (item: T, index: number) => React.ReactElement;
     keyExtractor: (item: T, index: number) => string;
     dotsGap?: number;
     showDots?: boolean;
@@ -19,36 +20,36 @@ export default function CarouselLayout<T>({
     dotsColor = '#000',
     dotsWidth = 8,
 }: CarouselLayoutProps<T>) {
+    const { width } = useWindowDimensions();
+    const [activeIndex, setActiveIndex] = useState(0);
+
     return (
         <View>
-            <View>
-                {data.map((item, index) => (
-                    <View key={keyExtractor(item, index)}>
-                        renderItem(item, index)
-                        {/* {renderItem ? (
-                            renderItem(item, index)
-                        ) : (
-                            <Image
-                                style={styles.heroImage}
-                                source={require('../../../../assets/hero.jpg')}
-                            />
-                        )} */}
-                    </View>
-                ))}
-            </View>
+            <FlatList
+                data={data}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={keyExtractor}
+                renderItem={({ item, index }) => (
+                    <View style={{ width }}>{renderItem(item, index)}</View>
+                )}
+                onMomentumScrollEnd={(e) =>
+                    setActiveIndex(Math.round(e.nativeEvent.contentOffset.x / width))
+                }
+            />
 
             {showDots && data.length > 0 && (
-                <View style={styles.dotsContainer}>
+                <View style={[styles.dotsContainer, { gap: dotsGap }]}>
                     {data.map((item, index) => (
                         <View
                             key={keyExtractor(item, index)}
                             style={[
                                 styles.dot,
                                 {
-                                    backgroundColor: dotsColor,
                                     width: dotsWidth,
-                                    marginRight:
-                                        index < data.length - 1 ? dotsGap : 0,
+                                    backgroundColor: dotsColor,
+                                    opacity: index === activeIndex ? 1 : 0.25,
                                 },
                             ]}
                         />
@@ -60,16 +61,10 @@ export default function CarouselLayout<T>({
 }
 
 const styles = StyleSheet.create({
-    heroImage: {
-        width: '100%',
-        height: 200,
-        marginBottom: 16,
-    },
     dotsContainer: {
         flexDirection: 'row',
         justifyContent: 'center',
-        alignItems: 'center',
-        marginTop: 8,
+        marginTop: 4,
     },
     dot: {
         height: 4,
