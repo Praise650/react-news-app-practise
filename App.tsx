@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './src/app/home';
 import ProfileScreen from './src/app/profile';
 import UsersScreen from './src/app/users/sample';
-import MoreArticlesScreen from './src/app/home/more_articles';
+import MoreArticlesScreen from './src/app/discover';
 import ArticleDetailsScreen from './src/app/article_details';
 
 const RootStack = createNativeStackNavigator({
