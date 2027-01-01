@@ -12,13 +12,13 @@ const fetchNewsFeed = async (query: string): Promise<NewsApiResponse> => {
     return data;
 };
 
-const fetchNewHeadline = async (): Promise<NewsApiResponse> => {
+const fetchNewsHeadline = async (country: string): Promise<NewsApiResponse> => {
     console.log('BASE URL:', BASE_URL);
     console.log('API KEY EXISTS:', !!API_KEY);
-    const response = await fetch(`${BASE_URL}/top-headlines?country=ng&apiKey=${API_KEY}`);
+    const response = await fetch(`${BASE_URL}/top-headlines?country=${country}&apiKey=${API_KEY}`);
     const data = await response.json();
     console.log('Fetched news headlines:', data);
     return data;
 };
 
-export { fetchNewHeadline, fetchNewsFeed };
+export { fetchNewsHeadline, fetchNewsFeed };
