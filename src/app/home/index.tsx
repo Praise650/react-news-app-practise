@@ -2,13 +2,14 @@ import { StyleSheet, Text, View, ScrollView, StatusBar, Image, Pressable, Activi
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
 import { Article } from '../../types';
-import { fetchNewsFeed } from './api';
+import { fetchNewsFeed, fetchNewsHeadline } from './api';
 import GridLayout from '../../components/GridLayout';
 import NewsCarousel from '../../components/CarouselLayout';
 
 
 export default function HomeScreen() {
     const navigation = useNavigation();
+    const [latestNews, setLatestNews] = useState<Article[]>([]);
     const [articles, setArticles] = useState<Article[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -25,13 +26,13 @@ export default function HomeScreen() {
 
     useEffect(() => {
         setLoading(true);
-        const loadNewsFeed = async () => {
+        const loadNewsHeadline = async () => {
             try {
-                const result = await fetchNewsFeed('apple');
+                const result = await fetchNewsHeadline('ng');
                 // Limit to 4 articles
-                const articles = result.articles.slice(0, 4);
+                const articles = result.articles.slice(0, 6);
 
-                setArticles(articles);
+                setLatestNews(articles);
                 setLoading(false);
             } catch (error) {
                 console.error('Failed to fetch news:', error);
@@ -41,39 +42,53 @@ export default function HomeScreen() {
             }
         }
 
-        loadNewsFeed();
+        loadNewsHeadline();
     }, []);
 
-    const categories: string[] = ["For you", "Technology", "Health", "Business"];
+    const loadNewsbyCategory = (keyword?: string) => {
+        setLoading(true);
+        const loadNews = async () => {
+            try {
+                const result = await fetchNewsFeed(keyword ?? categories[0]);
+                const articles = result.articles.slice(0, 4);
+                setArticles(articles);
+            } catch (error) {
+                console.error('Failed to fetch news:', error);
+                setError('Unable to load news. Please try again.');
+            } finally {
+                setLoading(false);
+            }
+        }
 
-    const carousels: ImageSourcePropType[] = [
-        require('../../../assets/hero.jpg'),
-        require('../../../assets/hero.jpg'),
-        require('../../../assets/hero.jpg'),
-        require('../../../assets/hero.jpg'),
-        require('../../../assets/hero.jpg'),
-        require('../../../assets/hero.jpg'),
-    ];
+        loadNews();
+    };
+
+    const categories: string[] = ["For you", "Technology", "Health", "Business"];
 
     return (
         <ScrollView>
             <View style={styles.container}>
                 <TextInput
-                    placeholder="Enter your name"
+                    placeholder="US government"
                     style={styles.input}
+                    onChangeText={(text) => console.log(text)}
                 />
 
                 // carousel goes here
-                <Text style={[styles.sectionTitle, {paddingHorizontal: 16}]}>Latest News</Text>
+                <Text style={[styles.headerTitle, { marginBottom: 8 }]}>Latest News</Text>
                 <NewsCarousel
-                    data={carousels}
-                    renderItem={(carousel, index) => (
-                        <Pressable key={index}>
-                            <Image
-                                source={carousel}
-                                style={styles.heroImage}
-                                resizeMode="cover"
-                            />
+                    data={latestNews}
+                    renderItem={(item, index) => (
+                        <Pressable key={index} style={{}} onPress={() => viewFullArticle(item)}>
+                            {item.urlToImage ? (
+                                <Image
+                                    source={{ uri: item.urlToImage }}
+                                    style={styles.heroImage}
+                                    resizeMode="cover"
+                                />
+                            ) : (
+                                <View style={[styles.heroImage, { backgroundColor: '#eee' }]} />
+                            )}
                         </Pressable>
                     )}
                     keyExtractor={(_, index) => index.toString()}
@@ -85,7 +100,11 @@ export default function HomeScreen() {
                 //categories goes here
                 <View style={styles.categorySection}>
                     {categories.map((category) => (
-                        <Pressable key={category} onPress={() => console.log(`Selected category: ${category}`)}>
+                        <Pressable key={category}
+                            onPress={() => {
+                                loadNewsbyCategory(category.toLowerCase())
+                                console.log(`Selected category: ${category}`)
+                            }}>
                             <Text style={styles.categoryText}>{category}</Text>
                         </Pressable>
                     ))}
@@ -94,8 +113,8 @@ export default function HomeScreen() {
 
                 //news article header
                 <View style={styles.newsSection}>
-                    <View style={styles.sectionHeader}>
-                        <Text style={styles.sectionTitle}>Latest News</Text>
+                    <View style={styles.newsSectionHeader}>
+                        <Text style={styles.newsSectionTitle}>For you</Text>
                         <Pressable onPress={() => navigateToSeeAll()}>
                             <Text style={styles.buttonText}>See All</Text>
                         </Pressable>
@@ -142,14 +161,61 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#fff',
         paddingTop: StatusBar.currentHeight || 0,
+        paddingHorizontal: 16,
     },
     heroImage: {
         width: '100%',
         height: 200,
         marginBottom: 16,
     },
+    input: {
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 8,
+        padding: 12,
+        marginBottom: 16,
+    },
+    headerTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+    },
     buttonText: {
         textDecorationLine: 'underline',
+    },
+
+    newsSection: {
+        gap: 12,
+        display: 'flex',
+        flexDirection: 'column',
+    },
+    newsSectionHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        // paddingHorizontal: 16,
+        marginBottom: 16,
+    },
+    newsSectionTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+    },
+
+
+    categorySection: {
+        // gap: 12,
+        display: 'flex',
+        flexDirection: 'row',
+        flexWrap: 'nowrap',
+        justifyContent: 'space-between',
+        marginVertical: 16,
+    },
+    categoryText: {
+        fontSize: 16,
+        fontWeight: '500',
+        color: '#333',
+        backgroundColor: '#f0f0f0',
+        borderRadius: 12,
+        padding: 8,
     },
     articleCard: {
         backgroundColor: '#fff',
@@ -172,48 +238,4 @@ const styles = StyleSheet.create({
         borderRadius: 40,
         marginBottom: 10,
     },
-
-    newsSection: {
-        padding: 16,
-        gap: 12,
-        display: 'flex',
-        flexDirection: 'column',
-    },
-
-    sectionHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 16,
-        marginBottom: 16,
-    },
-
-    sectionTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 8,
-        padding: 12,
-        marginBottom: 16,
-    },
-    categorySection: {
-        padding: 16,
-        marginHorizontal: 16,
-        gap: 12,
-        display: 'flex',
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'space-between',
-    },
-    categoryText: {
-        fontSize: 16,
-        fontWeight: '500',
-        color: '#333',
-        backgroundColor: '#f0f0f0',
-        borderRadius: 12,
-        padding: 8,
-    }
 });
